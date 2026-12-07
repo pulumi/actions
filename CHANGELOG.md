@@ -2,7 +2,8 @@
 
 ## HEAD (Unreleased)
 
-**(none)**
+- feat: toolchain cache is checked before downloading the CLI.
+  ([#1613](https://github.com/pulumi/actions/pull/1613))
 
 ---
 
