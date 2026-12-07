@@ -117,6 +117,17 @@ export async function downloadCli(range: string): Promise<void> {
 
   core.info(`Matched version: ${version}`);
 
+  // Check the tool cache for a previously installed matching version before downloading.
+  // Dynamic versions (dev/PR) resolve to a moving target, so skip the cache lookup.
+  if (!isDynamicVersion(range) && !isKnownBadVersion(version)) {
+    const cachedToolDir = tc.find('pulumi', version);
+    if (cachedToolDir) {
+      core.info(`Found Pulumi ${version} in tool cache at ${cachedToolDir}. Skipping download`);
+      core.addPath(cachedToolDir);
+      return;
+    }
+  }
+
   let isUnsupportedVersion;
   if (isDynamicVersion(range)) {
     isUnsupportedVersion = false;
