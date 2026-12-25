@@ -113,8 +113,12 @@ export async function handlePullRequestMessage(
         ...repo,
         issue_number: nr,
       });
-      const comment = comments.find((comment) =>
-        comment.body.startsWith(heading) && comment.body.includes(summary),
+      // Compare the whole first line: a prefix match would also find the comment
+      // of another stack, such as `dev-eu` when looking for `dev`.
+      const comment = comments.find(
+        (comment) =>
+          comment.body.split(/\r?\n/, 1)[0] === heading &&
+          comment.body.includes(summary),
       );
 
       // If comment exists, update it.

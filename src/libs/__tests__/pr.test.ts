@@ -4,7 +4,7 @@ import { Config } from '../../config';
 const comments = [
   {
     id: 2,
-    body: '#### :tropical_drink: `preview` on myFirstProject/staging. <summary>Pulumi report</summary>',
+    body: '#### :tropical_drink: `preview` on myFirstProject/staging\n\n<details>\n<summary>Pulumi report</summary>',
   },
 ];
 const resp = { data: comments };
@@ -198,6 +198,46 @@ describe('pr.ts', () => {
       comment_id: 2,
       body: `#### :tropical_drink: \`preview\` on ${projectName}/${options.stackName}\n\n<details>\n<summary>Pulumi report</summary>\n\n\n<pre>\ntest\n</pre>\n\n</details>`,
     });
+  });
+
+  it('should not edit the comment of a stack that only shares a name prefix', async () => {
+    setContext({ repo: {} });
+    listComments.mockReturnValueOnce({
+      data: [
+        {
+          id: 3,
+          body: `#### :tropical_drink: \`preview\` on ${projectName}/staging-eu\n\n<details>\n<summary>Pulumi report</summary>`,
+        },
+      ],
+    });
+
+    const options: Config = {
+      ...defaultOptions,
+      commentOnPrNumber: 123,
+      editCommentOnPr: true,
+    };
+
+    await handlePullRequestMessage(options, projectName, 'test');
+    expect(updateComment).not.toHaveBeenCalled();
+    expect(createComment).toHaveBeenCalled();
+  });
+
+  it('should edit a previous comment saved with CRLF line endings', async () => {
+    setContext({ repo: {} });
+    listComments.mockReturnValueOnce({
+      data: [{ id: 4, body: comments[0].body.replace(/\n/g, '\r\n') }],
+    });
+
+    const options: Config = {
+      ...defaultOptions,
+      commentOnPrNumber: 123,
+      editCommentOnPr: true,
+    };
+
+    await handlePullRequestMessage(options, projectName, 'test');
+    expect(updateComment).toHaveBeenCalledWith(
+      expect.objectContaining({ comment_id: 4 }),
+    );
   });
 
   it('should add a clickable link to the update run', async () => {

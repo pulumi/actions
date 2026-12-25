@@ -4,6 +4,9 @@
 
 - feat: toolchain cache is checked before downloading the CLI.
   ([#1613](https://github.com/pulumi/actions/pull/1613))
+- fix: `edit-pr-comment` no longer overwrites the comment of another stack whose
+  name starts with the current stack name.
+  ([#1165](https://github.com/pulumi/actions/issues/1165))
 
 ---
 
